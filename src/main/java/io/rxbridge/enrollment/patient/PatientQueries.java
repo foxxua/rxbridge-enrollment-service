@@ -37,6 +37,11 @@ public class PatientQueries {
     }
 
     public Page<PatientView> patientsOf(String email, Pageable pageable) {
+        if (email == null || email.isBlank()) {
+            return patients.findAll(pageable)
+                .map(PatientView::from);
+        }
+
         return patients.findByEmail(Patient.normalizeEmail(email), pageable)
             .map(PatientView::from);
     }

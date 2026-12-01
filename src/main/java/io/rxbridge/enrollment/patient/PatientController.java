@@ -88,6 +88,14 @@ class PatientController {
         @NotBlank @Email @Size(max = EMAIL_MAX_LENGTH) String email
     ) { }
 
+    record PatientFilter(
+        @Email @Size(max = EMAIL_MAX_LENGTH) String email
+    ) {
+        PatientFilter {
+            email = email == null || email.isBlank() ? null : email;
+        }
+    }
+
     private final PatientService patients;
     private final PatientQueries queries;
 
@@ -142,11 +150,11 @@ class PatientController {
 
     @PostMapping("/find")
     @Operation(
-        summary = "Find patients by email",
+        summary = "Find patients, optionally filtered by email",
         description = "Sortable by personName.firstName, personName.lastName, address.street, address.city and address.country. A size above 100 is cut down to 100"
     )
     PagedModel<PatientView> findPatients(
-        @Valid @RequestBody EmailRequest request,
+        @Valid @RequestBody PatientFilter filter,
         @ParameterObject
         @PageableDefault(size = 20, sort = {"personName.lastName", "personName.firstName"}, direction = Sort.Direction.ASC)
         Pageable pageable
@@ -159,7 +167,7 @@ class PatientController {
         );
 
         return new PagedModel<>(queries.patientsOf(
-            request.email(),
+            filter.email(),
             ordered
         ));
     }

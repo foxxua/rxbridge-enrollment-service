@@ -588,14 +588,29 @@ class PatientControllerTest {
             then(queries).should(never()).patientsOf(any(), any());
         }
 
-        @Test
-        void refusesFindingPatientsWithEmptyRequestBody() throws Exception {
-            mvc.perform(postJson("/patients/find", "{}"))
-                .andExpect(status().isBadRequest())
-                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
-                .andExpect(jsonPath("$.errors[0].field").value("email"));
+        @ParameterizedTest(name = "patient filter body: {0}")
+        @ValueSource(strings = {
+            "{}", "{\"email\":\"   \"}", "{\"email\":\"\"}"
+        })
+        void acceptsFindingPatientsWithEmptyRequestBody(String input) throws Exception {
+            Pageable expected = PageRequest.of(
+                0, 20,
+                Sort.by(
+                    Sort.Order.asc("personName.lastName"),
+                    Sort.Order.asc("personName.firstName"),
+                    Sort.Order.asc("id")
+                )
+            );
 
-            then(queries).should(never()).patientsOf(any(), any());
+            given(queries.patientsOf(any(), any()))
+                .willReturn(
+                    new PageImpl<>(List.of(), expected, 0)
+                );
+
+            mvc.perform(postJson("/patients/find", input))
+                .andExpect(status().isOk());
+
+            then(queries).should().patientsOf(any(), any());
         }
 
         @Test

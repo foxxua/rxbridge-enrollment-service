@@ -32,4 +32,6 @@ public interface PatientRepository extends Repository<Patient, UUID> {
 
     Page<Patient> findByEmail(String email, Pageable pageable);
 
+    Page<Patient> findAll(Pageable pageable);
+
 }
