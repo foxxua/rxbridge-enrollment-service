@@ -588,11 +588,11 @@ class PatientControllerTest {
             then(queries).should(never()).patientsOf(any(), any());
         }
 
-        @ParameterizedTest(name = "patient filter body: {0}")
+        @ParameterizedTest(name = "email - {0}")
         @ValueSource(strings = {
-            "{}", "{\"email\":\"   \"}", "{\"email\":\"\"}"
+            "{}", "{\"email\":\"\"}", "{\"email\":\"   \"}", "{\"email\":null}"
         })
-        void acceptsFindingPatientsWithEmptyRequestBody(String input) throws Exception {
+        void acceptsFindingPatientsWithEmptyEmail(String input) throws Exception {
             Pageable expected = PageRequest.of(
                 0, 20,
                 Sort.by(
@@ -610,7 +610,7 @@ class PatientControllerTest {
             mvc.perform(postJson("/patients/find", input))
                 .andExpect(status().isOk());
 
-            then(queries).should().patientsOf(any(), any());
+            then(queries).should().patientsOf(isNull(), eq(expected));
         }
 
         @Test
